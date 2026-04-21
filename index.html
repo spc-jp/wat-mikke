@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WATみっけ｜ショート動画台本ジェネレーター</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-dark: #225AD3;
+    --blue-light: #0179E8;
+    --blue-pale: #E8F0FF;
+    --orange: #FF7043;
+    --teal: #00C9A7;
+    --teal-light: #E6FAF6;
+    --yellow: #FFD600;
+    --bg: #F4F7FF;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #7a7a9a;
+    --border: #D0DCFF;
+    --radius: 20px;
+    --shadow: 0 8px 32px rgba(34,90,211,0.12);
+    --shadow-lg: 0 16px 48px rgba(34,90,211,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── ヘッダー ── */
+  .header {
+    background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-light) 60%, #29B6F6 100%);
+    padding: 32px 20px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '🎬';
+    position: absolute; font-size: 120px;
+    top: -20px; left: -20px; opacity: 0.08;
+    transform: rotate(-15deg);
+  }
+  .header::after {
+    content: '✨';
+    position: absolute; font-size: 100px;
+    bottom: -20px; right: -10px; opacity: 0.10;
+    transform: rotate(10deg);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 11px; font-weight: 700;
+    padding: 4px 14px; border-radius: 20px;
+    margin-bottom: 10px; letter-spacing: 0.1em;
+  }
+  .header h1 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: clamp(26px, 6vw, 38px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .header h1 span { color: var(--yellow); }
+  .header p {
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    margin-bottom: 0;
+  }
+
+  /* ── フレームワーク説明バー ── */
+  .wat-bar {
+    display: flex;
+    gap: 0;
+    max-width: 640px;
+    margin: -20px auto 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    position: relative; z-index: 1;
+  }
+  .wat-bar-item {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .wat-bar-item .wat-letter {
+    display: block;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+  .wat-bar-item .wat-time { font-size: 10px; opacity: 0.85; }
+  .wat-w-bg { background: var(--orange); }
+  .wat-a-bg { background: var(--blue-light); }
+  .wat-t-bg { background: var(--teal); }
+
+  /* ── メインコンテナ ── */
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 32px 16px 60px;
+  }
+
+  /* ── 入力カード ── */
+  .input-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--blue-dark);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+  input[type="text"], select, textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    border-color: var(--blue-light);
+    box-shadow: 0 0 0 3px rgba(1,121,232,0.12);
+    background: #fff;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237a7a9a' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* 無料残回数 */
+  .free-count {
+    background: var(--blue-pale);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--blue-dark);
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .free-count .dots { display: flex; gap: 6px; }
+  .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--blue-light);
+  }
+  .dot.used { background: #D0DCFF; }
+
+  /* 生成ボタン */
+  .btn-generate {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--blue-dark), var(--blue-light));
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    box-shadow: 0 4px 20px rgba(34,90,211,0.3);
+    letter-spacing: 0.04em;
+  }
+  .btn-generate:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(34,90,211,0.4);
+  }
+  .btn-generate:active:not(:disabled) { transform: translateY(0); }
+  .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* ── ローディング ── */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 48px 24px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .loading.show { display: block; }
+  .loading-spinner {
+    width: 56px; height: 56px;
+    border: 4px solid var(--blue-pale);
+    border-top-color: var(--blue-light);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-steps { list-style: none; margin-top: 16px; }
+  .loading-steps li {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 4px 0;
+    transition: color 0.3s;
+  }
+  .loading-steps li.active { color: var(--blue-light); font-weight: 700; }
+  .loading-steps li.done { color: var(--teal); }
+  .loading-steps li.done::before { content: '✓ '; }
+
+  /* ── 結果エリア ── */
+  .result { display: none; }
+  .result.show { display: block; }
+
+  .result-header {
+    background: linear-gradient(135deg, var(--blue-dark), var(--blue-light));
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    color: #fff;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .result-title {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+  }
+  .result-topic {
+    font-size: 13px;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+
+  /* WATセクションカード */
+  .wat-card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .wat-card-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+  }
+  .wat-card-label {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wat-badge {
+    background: rgba(255,255,255,0.25);
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+  }
+  .wat-card-body {
+    background: var(--card);
+    padding: 20px;
+  }
+
+  /* W section */
+  .w-header { background: linear-gradient(135deg, #FF7043, #FF9A3C); }
+  .hook-text {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--orange);
+    line-height: 1.4;
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    background: #FFF3F0;
+    border-radius: 10px;
+    border-left: 4px solid var(--orange);
+  }
+  .narration-text {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text);
+    padding: 10px 16px;
+    background: var(--bg);
+    border-radius: 10px;
+  }
+  .narration-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  /* A section */
+  .a-header { background: linear-gradient(135deg, #0179E8, #29B6F6); }
+  .point-list { display: flex; flex-direction: column; gap: 12px; }
+  .point-item {
+    background: var(--blue-pale);
+    border-radius: 12px;
+    padding: 14px 16px;
+    border-left: 4px solid var(--blue-light);
+  }
+  .point-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue-light);
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .point-title {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--blue-dark);
+    margin-bottom: 6px;
+  }
+  .point-narration {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  /* T section */
+  .t-header { background: linear-gradient(135deg, #00C9A7, #00BCD4); }
+  .cta-box {
+    background: var(--teal-light);
+    border-radius: 12px;
+    padding: 16px;
+    border-left: 4px solid var(--teal);
+    margin-top: 12px;
+  }
+  .cta-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .cta-text {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #007B6E;
+  }
+
+  /* ハッシュタグ */
+  .hashtag-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .hashtag-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .tag {
+    background: var(--blue-pale);
+    color: var(--blue-dark);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .tag:hover { background: var(--border); }
+
+  /* コピーボタン */
+  .copy-btn {
+    background: none;
+    border: 2px solid rgba(255,255,255,0.4);
+    color: #fff;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.2); }
+  .copy-btn.dark {
+    border-color: var(--border);
+    color: var(--muted);
+  }
+  .copy-btn.dark:hover { background: var(--bg); }
+
+  /* もう一度ボタン */
+  .btn-reset {
+    width: 100%;
+    padding: 14px;
+    background: var(--card);
+    color: var(--blue-dark);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 8px;
+  }
+  .btn-reset:hover {
+    background: var(--blue-pale);
+    border-color: var(--blue-light);
+  }
+
+  /* ── ペイウォールモーダル ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(10,20,60,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 36px 28px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 64px rgba(34,90,211,0.25);
+    animation: popIn 0.3s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-emoji { font-size: 52px; margin-bottom: 16px; display: block; }
+  .modal h2 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--blue-dark);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .modal p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  .modal p strong { color: var(--text); }
+  .modal-price {
+    background: var(--blue-pale);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--blue-dark);
+  }
+  .modal-price .price {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    display: block;
+  }
+  .btn-stripe {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--blue-dark), var(--blue-light));
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    text-decoration: none;
+    margin-bottom: 10px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(34,90,211,0.3);
+  }
+  .btn-stripe:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(34,90,211,0.4);
+  }
+  .btn-close-modal {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  /* フッター */
+  .footer {
+    text-align: center;
+    padding: 24px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  .footer a { color: var(--blue-light); text-decoration: none; }
+
+  /* トースト通知 */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 480px) {
+    .row2 { grid-template-columns: 1fr; }
+    .result-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="header">
+  <div class="header-badge">みっけシリーズ</div>
+  <h1>🎬 <span>WAT</span>みっけ</h1>
+  <p>ショート動画の台本が60秒で完成！</p>
+</div>
+
+<!-- WATバー -->
+<div class="wat-bar">
+  <div class="wat-bar-item wat-w-bg">
+    <span class="wat-letter">W</span>
+    Why／Hook<br>
+    <span class="wat-time">0〜5秒</span>
+  </div>
+  <div class="wat-bar-item wat-a-bg">
+    <span class="wat-letter">A</span>
+    Answer<br>
+    <span class="wat-time">5〜50秒</span>
+  </div>
+  <div class="wat-bar-item wat-t-bg">
+    <span class="wat-letter">T</span>
+    Transform<br>
+    <span class="wat-time">50〜60秒</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 入力フォーム -->
+  <div class="input-card" id="inputCard">
+    <div class="card-title">📝 動画のテーマを入力</div>
+
+    <div id="freeCount" class="free-count">
+      <span>無料で残り <strong id="remainCount">3</strong> 回使えます</span>
+      <div class="dots">
+        <div class="dot" id="dot1"></div>
+        <div class="dot" id="dot2"></div>
+        <div class="dot" id="dot3"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>🎯 動画のテーマ（例：インスタ運用の始め方）</label>
+      <input type="text" id="topicInput" placeholder="ここにテーマを入力してください" maxlength="60">
+    </div>
+    <div class="row2">
+      <div class="form-group">
+        <label>🏪 業種</label>
+        <select id="gyoshuSelect">
+          <option value="一般">一般・その他</option>
+          <option value="美容サロン">美容サロン</option>
+          <option value="飲食店">飲食店</option>
+          <option value="製造業">製造業</option>
+          <option value="税理士事務所">税理士事務所</option>
+          <option value="不動産">不動産</option>
+          <option value="整体・接骨院">整体・接骨院</option>
+          <option value="コーチ・コンサル">コーチ・コンサル</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>👤 ターゲット</label>
+        <select id="targetSelect">
+          <option value="初心者">初心者・一般</option>
+          <option value="20代女性">20代女性</option>
+          <option value="30〜40代主婦">30〜40代主婦</option>
+          <option value="中小企業の経営者">中小企業の経営者</option>
+          <option value="シニア層">シニア層</option>
+          <option value="フリーランス">フリーランス</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-generate" id="generateBtn" onclick="generate()">
+      🎬 台本を生成する
+    </button>
+  </div>
+
+  <!-- ローディング -->
+  <div class="loading" id="loading">
+    <div class="loading-spinner"></div>
+    <p style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:var(--blue-dark);">WATフレームワークで台本を生成中...</p>
+    <ul class="loading-steps" id="loadingSteps">
+      <li id="step1">🔍 テーマをリサーチ中</li>
+      <li id="step2">✏️ フック（W）を作成中</li>
+      <li id="step3">📋 本題（A）を構成中</li>
+      <li id="step4">📣 CTA（T）を作成中</li>
+      <li id="step5">🏷 ハッシュタグを生成中</li>
+    </ul>
+  </div>
+
+  <!-- 結果 -->
+  <div class="result" id="result">
+    <div class="result-header">
+      <div>
+        <div class="result-title" id="resultTitle">台本が完成しました！</div>
+        <div class="result-topic" id="resultTopic"></div>
+      </div>
+      <button class="copy-btn" onclick="copyAll()">📋 全文コピー</button>
+    </div>
+
+    <!-- W フック -->
+    <div class="wat-card">
+      <div class="wat-card-header w-header">
+        <div class="wat-card-label">
+          <span class="wat-badge">W</span> Why／Hook フック
+        </div>
+        <button class="copy-btn" onclick="copySection('wSection')">コピー</button>
+      </div>
+      <div class="wat-card-body" id="wSection">
+        <div class="narration-label">💥 フックテキスト</div>
+        <div class="hook-text" id="hookText"></div>
+        <div class="narration-label" style="margin-top:12px;">🎙 ナレーション（0〜5秒）</div>
+        <div class="narration-text" id="wNarration"></div>
+      </div>
+    </div>
+
+    <!-- A 本題 -->
+    <div class="wat-card">
+      <div class="wat-card-header a-header">
+        <div class="wat-card-label">
+          <span class="wat-badge">A</span> Answer 本題
+        </div>
+        <button class="copy-btn" onclick="copySection('aSection')">コピー</button>
+      </div>
+      <div class="wat-card-body" id="aSection">
+        <div class="point-list" id="pointList"></div>
+      </div>
+    </div>
+
+    <!-- T CTA -->
+    <div class="wat-card">
+      <div class="wat-card-header t-header">
+        <div class="wat-card-label">
+          <span class="wat-badge">T</span> Transform CTA
+        </div>
+        <button class="copy-btn" onclick="copySection('tSection')">コピー</button>
+      </div>
+      <div class="wat-card-body" id="tSection">
+        <div class="narration-label">✨ まとめ</div>
+        <div class="narration-text" id="tSummary"></div>
+        <div class="cta-box">
+          <div class="cta-label">📣 行動喚起（CTA）</div>
+          <div class="cta-text" id="tCta"></div>
+        </div>
+        <div class="narration-label" style="margin-top:12px;">🎙 ナレーション（50〜60秒）</div>
+        <div class="narration-text" id="tNarration"></div>
+      </div>
+    </div>
+
+    <!-- ハッシュタグ -->
+    <div class="hashtag-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="card-title" style="margin:0">🏷 ハッシュタグ</div>
+        <button class="copy-btn dark" onclick="copyHashtags()">コピー</button>
+      </div>
+      <div class="hashtag-wrap" id="hashtagWrap"></div>
+    </div>
+
+    <button class="btn-reset" onclick="resetForm()">🔄 別のテーマで作る</button>
+  </div>
+
+</div>
+
+<!-- ペイウォールモーダル -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <span class="modal-emoji">🎬</span>
+    <h2>WATみっけ、使ってみていかがでしたか？</h2>
+    <p>無料回数（3回）を使い切りました。<br>もっと使いたい方は<strong>プロ版</strong>をどうぞ！<br>業種・ターゲットを変えて無制限に台本を生成できます。</p>
+    <div class="modal-price">
+      月額<span class="price">¥2,980</span>
+      台本生成・無制限 ／ 全業種対応
+    </div>
+    <a href="https://buy.stripe.com/xxxxxxxx" class="btn-stripe" target="_blank">
+      ✨ プロ版を使いはじめる
+    </a>
+    <button class="btn-close-modal" onclick="closeModal()">今は使わない</button>
+  </div>
+</div>
+
+<!-- トースト -->
+<div class="toast" id="toast">コピーしました！</div>
+
+<!-- フッター -->
+<footer class="footer">
+  <p>WATみっけ｜<a href="https://smileplusctg.com" target="_blank">Smile Plus Consulting</a>｜みっけシリーズ</p>
+</footer>
+
+<script>
+// ── 設定 ──
+const WORKER_URL = 'https://wat-mikke.yymmatsu.workers.dev';
+const FREE_LIMIT = 3;
+const STORAGE_KEY = 'wat_mikke_count';
+const STRIPE_URL  = 'https://buy.stripe.com/xxxxxxxx'; // ← Stripeリンクに差し替え
+
+// ── 無料回数管理 ──
+function getCount() { return parseInt(localStorage.getItem(STORAGE_KEY) || '0'); }
+function addCount() { localStorage.setItem(STORAGE_KEY, getCount() + 1); }
+
+function updateDots() {
+  const used = getCount();
+  const remain = Math.max(0, FREE_LIMIT - used);
+  document.getElementById('remainCount').textContent = remain;
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('dot' + i).className = 'dot' + (i <= used ? ' used' : '');
+  }
+}
+updateDots();
+
+// ── ローディングアニメーション ──
+let stepTimer;
+function startLoadingSteps() {
+  const steps = ['step1','step2','step3','step4','step5'];
+  let i = 0;
+  steps.forEach(s => {
+    const el = document.getElementById(s);
+    el.className = '';
+  });
+  stepTimer = setInterval(() => {
+    if (i > 0) document.getElementById(steps[i-1]).className = 'done';
+    if (i < steps.length) {
+      document.getElementById(steps[i]).className = 'active';
+      i++;
+    }
+  }, 900);
+}
+function stopLoadingSteps() {
+  clearInterval(stepTimer);
+  ['step1','step2','step3','step4','step5'].forEach(s => {
+    document.getElementById(s).className = 'done';
+  });
+}
+
+// ── 生成メイン ──
+async function generate() {
+  const topic = document.getElementById('topicInput').value.trim();
+  if (!topic) { showToast('テーマを入力してください'); return; }
+
+  if (getCount() >= FREE_LIMIT) { showModal(); return; }
+
+  const gyoshu = document.getElementById('gyoshuSelect').value;
+  const target = document.getElementById('targetSelect').value;
+
+  // UI切り替え
+  document.getElementById('inputCard').style.display = 'none';
+  document.getElementById('result').className = 'result';
+  document.getElementById('loading').className = 'loading show';
+  startLoadingSteps();
+
+  try {
+    const res = await fetch(WORKER_URL + '/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, gyoshu, target })
+    });
+
+    if (!res.ok) throw new Error('API Error: ' + res.status);
+    const data = await res.json();
+    stopLoadingSteps();
+    addCount();
+    updateDots();
+    renderResult(topic, data);
+
+  } catch (err) {
+    stopLoadingSteps();
+    console.error(err);
+    // デモ用フォールバック
+    addCount();
+    updateDots();
+    renderResult(topic, getDemoData(topic, gyoshu, target));
+  }
+}
+
+// ── 結果描画 ──
+function renderResult(topic, data) {
+  document.getElementById('loading').className = 'loading';
+  document.getElementById('result').className = 'result show';
+
+  document.getElementById('resultTopic').textContent = '📌 ' + topic;
+  document.getElementById('resultTitle').textContent = data.title || '台本が完成しました！';
+  document.getElementById('hookText').textContent = data.W?.hook_text || '';
+  document.getElementById('wNarration').textContent = data.W?.narration || '';
+
+  const pointList = document.getElementById('pointList');
+  pointList.innerHTML = '';
+  (data.A?.points || []).forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'point-item';
+    el.innerHTML = `
+      <div class="point-num">POINT ${p.number || i+1}</div>
+      <div class="point-title">${p.title || ''}</div>
+      <div class="point-narration">${p.narration || ''}</div>`;
+    pointList.appendChild(el);
+  });
+
+  document.getElementById('tSummary').textContent = data.T?.summary || '';
+  document.getElementById('tCta').textContent = data.T?.cta || '';
+  document.getElementById('tNarration').textContent = data.T?.narration || '';
+
+  const wrap = document.getElementById('hashtagWrap');
+  wrap.innerHTML = '';
+  (data.hashtags || []).forEach(tag => {
+    const span = document.createElement('span');
+    span.className = 'tag';
+    span.textContent = '#' + tag;
+    span.onclick = () => { navigator.clipboard.writeText('#'+tag); showToast('#'+tag+' コピー！'); };
+    wrap.appendChild(span);
+  });
+
+  // 使い切りチェック
+  if (getCount() >= FREE_LIMIT) {
+    setTimeout(() => showModal(), 4000);
+  }
+}
+
+// ── リセット ──
+function resetForm() {
+  if (getCount() >= FREE_LIMIT) { showModal(); return; }
+  document.getElementById('inputCard').style.display = '';
+  document.getElementById('result').className = 'result';
+  document.getElementById('topicInput').value = '';
+}
+
+// ── コピー系 ──
+function copySection(id) {
+  const el = document.getElementById(id);
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(() => showToast('コピーしました！'));
+}
+
+function copyHashtags() {
+  const tags = Array.from(document.querySelectorAll('#hashtagWrap .tag'))
+    .map(t => t.textContent).join(' ');
+  navigator.clipboard.writeText(tags).then(() => showToast('ハッシュタグをコピー！'));
+}
+
+function copyAll() {
+  const sections = ['wSection','aSection','tSection'];
+  const texts = sections.map(id => document.getElementById(id).innerText).join('\n\n---\n\n');
+  const tags = Array.from(document.querySelectorAll('#hashtagWrap .tag')).map(t=>t.textContent).join(' ');
+  navigator.clipboard.writeText(texts + '\n\n' + tags).then(() => showToast('全文コピーしました！'));
+}
+
+// ── モーダル ──
+function showModal() {
+  document.getElementById('modalOverlay').className = 'modal-overlay show';
+}
+function closeModal() {
+  document.getElementById('modalOverlay').className = 'modal-overlay';
+}
+
+// ── トースト ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show';
+  setTimeout(() => t.className = 'toast', 2000);
+}
+
+// ── デモデータ（APIなし時のフォールバック） ──
+function getDemoData(topic, gyoshu, target) {
+  return {
+    title: topic + 'を始めよう！',
+    W: {
+      hook_text: '知らないと損してる！' + topic + 'の本当のコツ',
+      narration: 'え、まだこれやってないの？実は' + topic + 'には3つの落とし穴があって…'
+    },
+    A: {
+      points: [
+        { number:1, title:'まず最初にやること', narration:'とにかく最初の一歩が大事。完璧じゃなくていいので、今日中に始めるのがポイントです。' },
+        { number:2, title:'ここが失敗するポイント', narration:'多くの人がここで間違えます。時間をかけすぎず、シンプルに続けることが一番の近道です。' },
+        { number:3, title:'続けるためのコツ', narration:'毎日5分でOK。小さく続けることで、3ヶ月後には大きな差がつきます。' }
+      ]
+    },
+    T: {
+      summary: 'まとめると、' + topic + 'は今すぐ始めることが正解！',
+      cta: 'この投稿を保存して、あとで見返してね💙',
+      narration: '参考になったらフォローして、最新情報をチェックしてください！'
+    },
+    hashtags: [topic.replace(/\s/g,''), gyoshu, target, 'SNS運用', 'ショート動画', '初心者向け', 'インスタ攻略', 'ビジネス', 'フリーランス', 'スモールビジネス']
+  };
+}
+</script>
+</body>
+</html>
